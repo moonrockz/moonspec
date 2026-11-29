@@ -6,7 +6,7 @@ import {
   "moonrockz/moonspec@0.12.0",
   "moonbitlang/async@0.22.4",
   "moonbitlang/x@0.5.5",
-  "moonrockz/gherkin@0.5.1",
+  "moonrockz/gherkin@0.5.2",
 }
 
 source = "src"
