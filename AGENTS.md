@@ -90,7 +90,7 @@ moonrockz/moonspec
 
 ```text
 root sync facade → runner → core, config, Gherkin, messages, host fs
-optional async facade → root + runner + moonbitlang/async
+optional async facade → root + runner + moonbitlang/core/async
 format → core + runner
 codegen → core + config
 cli → codegen + config + scanner
@@ -112,7 +112,7 @@ External dependencies:
 | `moonrockz/cucumber-expressions` | Step pattern matching       |
 | `moonrockz/cucumber-messages`    | Cucumber Messages protocol  |
 | `moonbitlang/x`                  | Standard library extensions |
-| `moonbitlang/async`              | Async execution primitives  |
+| `moonbitlang/core/async`         | Async execution primitives (core library, no `moon.mod` entry) |
 | `moonbitlang/regexp`             | Regular expressions         |
 
 ## Project Structure
@@ -492,11 +492,13 @@ on Windows it runs `tools/bootstrap-moonbit-windows.ps1`, which checks the core
 archive against `tools/moonbit-core-pin.json`. If an older install of the same
 version is incomplete, run `mise install --force http:moonbit`.
 
-Modules that build for `wasm-gc` (the root module, `examples/multi-target`,
-`examples/sync-wasm` and `tests/compat/*`) keep `moonbitlang/async` 0.22.5 or
-earlier. async 0.22.7 casts the core scheduler with `%identity`, and a Wasm-GC
-module that reaches the scheduler fails validation. Modules that do not build
-for `wasm-gc` (`site` and the JavaScript examples) use 0.22.7.
+The async facade, the examples and `tests/compat/*` use `moonbitlang/core/async`
+from the pinned core library; do not add the standalone `moonbitlang/async`
+package to them. A program that links both packages has two separate event
+loops. Core async does not support `wasm-gc`, so async packages declare
+`supported_targets = "wasm+js+native"` and the root, runner and sync suites keep
+the async runtime out of their `wasm-gc` graph. The `site` module still uses the
+standalone `moonbitlang/async` 0.22.7 because `moonbit-community/rabbita` imports it.
 
 Task launchers resolve MoonBit through `mise exec -- moon` so Git hooks and
 subprocesses also use the pin when their caller has a global compiler on PATH.

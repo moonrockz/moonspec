@@ -814,8 +814,13 @@ test "shared generation plans portable source and thin target packages" {
   let sync = files.filter(fn(f) { f.path == "sync/moon.pkg" })[0].content
   assert_true(sync.contains("supported_targets = \"wasm-gc\""))
   assert_false(sync.contains("moonbitlang/async"))
+  assert_false(sync.contains("moonbitlang/core/async"))
   let async_ = files.filter(fn(f) { f.path == "async/moon.pkg" })[0].content
   assert_true(async_.contains("supported_targets = \"wasm+js+native\""))
+  assert_true(async_.contains("  \"moonbitlang/core/async\" @async_runtime,\n"))
+  assert_true(async_.contains("warnings = \"-unused_package\"\n"))
+  assert_false(sync.contains("warnings"))
+  assert_false(async_.contains("\"moonbitlang/async\""))
 }
 
 ///|

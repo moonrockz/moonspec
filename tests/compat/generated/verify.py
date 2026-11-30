@@ -117,9 +117,8 @@ def consumer_case(mode, kind, *, execution="sync"):
         test_imports = '"moonrockz/moonspec/format"'
         targets = "wasm+wasm-gc+js+native"
         if execution == "async":
-            imports += ', "moonbitlang/async@0.22.4"'
             facade = '"moonrockz/moonspec/async" @moonspec'
-            test_imports += ', "moonbitlang/async"'
+            test_imports += ', "moonbitlang/core/async"'
             targets = "wasm+js+native"
         (consumer / "moon.mod").write_text(
             'name = "moonspec-compat/generated"\nversion = "0.0.1"\n'
@@ -212,8 +211,9 @@ def consumer_case(mode, kind, *, execution="sync"):
                      "--dry-run", "test", "src", "--target", target],
                     consumer, label + "-" + target + "-graph",
                 )
-                assert "moonbitlang/async" not in plan, plan
-                assert "moonbitlang.async" not in plan, plan
+                # Every test driver gets `--async-runtime-package moonbitlang/core/async`.
+                assert not re.search(r"moonbitlang[/._](?:core[/._])?async",
+                                     re.sub(r"--async-runtime-package \S+", "", plan)), plan
                 assert "moonrockz/moonspec/runner" in plan, plan
                 assert str(ROOT / "src/runner") in plan, plan
                 assert "moonrockz/moonspec/core" in plan, plan

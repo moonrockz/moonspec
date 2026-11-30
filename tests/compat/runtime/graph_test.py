@@ -17,7 +17,10 @@ class GraphTests(unittest.TestCase):
 
     def test_async_output_symbol_is_rejected(self):
         reject_async_runtime('(import "moonbit" "print" (func))')
+        reject_async_runtime("moon generate-test-driver --async-runtime-package moonbitlang/core/async")
         for value in ('(func $moonbitlang/async/event_loop.loop)',
-                      '(import "moonbitlang.async" "poll" (func))'):
+                      '(import "moonbitlang.async" "poll" (func))',
+                      '(func $moonbitlang/core/async/internal/event_loop.loop)',
+                      '(func $moonbitlang/core/async.sleep)'):
             with self.assertRaises(AssertionError):
                 reject_async_runtime(value)

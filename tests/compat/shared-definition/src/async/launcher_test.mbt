@@ -27,7 +27,7 @@ async test "concurrently scheduled invocations keep options Worlds and sinks iso
       (@moonspec.run(@shared.world, options), options)
     },
   ]
-  let observations = @async_runtime.all(tasks[:], max_concurrent=2)
+  let observations = @async_runtime.all(tasks[:], max_concurrency=2)
   assert_eq(ready.val, 2)
   let (portable, portable_options) = observations[0]
   let (full, full_options) = observations[1]

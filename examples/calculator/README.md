@@ -38,12 +38,9 @@ moon new
 moon add moonrockz/moonspec
 ```
 
-This adds moonspec to your `moon.mod`. You also need `moonbitlang/async` for
-async test support:
-
-```bash
-moon add moonbitlang/async
-```
+This adds moonspec to your `moon.mod`. Async tests also import
+`moonbitlang/core/async`, which ships with the MoonBit toolchain and needs no
+`moon add`.
 
 ### 3. Install the moonspec CLI
 
@@ -108,7 +105,7 @@ import {
 
 import {
   "moonrockz/moonspec/format",
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "wbtest"
 
 rule(

@@ -2,7 +2,8 @@
 
 This example uses the checkout CLI and runtime. Its local `moon.work`
 selects the repository source even though `moon.mod` retains the registry version.
-Use moon/moonrun 0.1.20261126, moonc/core 1.0.0-rc1+3c0520448 and async 0.22.4,
+Use moon/moonrun 0.1.20261126 and moonc/core 1.0.0-rc1+3c0520448 (whose
+`moonbitlang/core/async` runs the async suite),
 the same toolchain as the compatibility tests. No supporting registry CLI is
 assumed or fetched.
 

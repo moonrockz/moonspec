@@ -168,9 +168,15 @@ pub fn plan_shared_generation(
       WhiteBox => "wbtest"
       BlackBox => "test"
     }
-    let runtime = match mode {
-      Sync => ""
-      Async => "  \"moonbitlang/async\" @async_runtime,\n"
+    // `async test` needs moonbitlang/core/async imported directly. The test
+    // driver refers to it by its full name, so the alias counts as unused;
+    // the default alias would clash with this package's own name, `async`.
+    let (runtime, runtime_warnings) = match mode {
+      Sync => ("", "")
+      Async =>
+        (
+          "  \"moonbitlang/core/async\" @async_runtime,\n", "warnings = \"-unused_package\"\n",
+        )
     }
     outputs.push({
       path: directory + "/moon.pkg",
@@ -186,7 +192,8 @@ pub fn plan_shared_generation(
       kind +
       "\"\nsupported_targets = \"" +
       targets.map(t => t.name()).join("+") +
-      "\"\n",
+      "\"\n" +
+      runtime_warnings,
     })
     for i, input in features {
       let buf = StringBuilder()

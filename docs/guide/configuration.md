@@ -96,7 +96,7 @@ original source embedded as `FeatureSource::Text`. Import the root
 driver. The source URI stays available for diagnostics without a runtime read.
 
 Legacy scalar async output preserves `async test`, `run_or_fail` and `FeatureSource::File`.
-Import `"moonrockz/moonspec/async" @moonspec` and retain `moonbitlang/async`
+Import `"moonrockz/moonspec/async" @moonspec` and `moonbitlang/core/async`
 for the test driver. Build rules pin the selected execution. Rerun
 `gen build --apply` after a config change to update existing rules.
 
