@@ -10,8 +10,9 @@ Version 0.12.0 and later need MoonBit 0.10.20 or newer: they use the
 `#derive(...)` attribute syntax and the `moonbitlang/core/json` package API,
 which older toolchains do not accept. On an older toolchain, use 0.11.0.
 The tested toolchain is moon/moonrun 0.1.20261126 with moonc and core
-1.0.0-rc1+3c0520448, and `moonbitlang/async` 0.22.4. The JavaScript examples also
-test the async facade with `moonbitlang/async` 0.22.7.
+1.0.0-rc1+3c0520448. The async facade uses that toolchain's
+`moonbitlang/core/async`; moonspec no longer depends on the standalone
+`moonbitlang/async` package.
 
 | Execution | Package imported as `@moonspec` | Executed targets |
 |---|---|---|
@@ -19,7 +20,7 @@ test the async facade with `moonbitlang/async` 0.22.7.
 | Async | `moonrockz/moonspec/async` | `wasm`, `js`, `native` |
 
 `wasm-gc` uses WebAssembly GC; `wasm` is the separate linear-memory backend.
-Wasm-GC is sync-only until upstream async support is verified. LLVM remains
+Wasm-GC is sync-only: `moonbitlang/core/async` does not support it. LLVM remains
 experimental and is outside this support matrix.
 
 The root exports `run_sync` and `run_or_fail_sync` for ordinary `test` blocks.
@@ -34,9 +35,17 @@ import {
 
 Keep existing `run` / `run_or_fail` calls, their async effects and test bodies.
 The optional facade re-exports the shared types and sync APIs. Retain the
-`moonbitlang/async` test-driver import for async tests. Root and runner no
+`moonbitlang/core/async` test-driver import for async tests. Root and runner no
 longer export async aliases. Step handlers and all six hook handlers keep
 their synchronous APIs.
+
+From 0.13.0 the async facade runs on `moonbitlang/core/async`, which ships
+with the MoonBit toolchain and needs no `moon add`. Remove `moonbitlang/async`
+from `moon.mod` and change test imports of `"moonbitlang/async"` to
+`"moonbitlang/core/async"`. Rename `max_concurrent=` to `max_concurrency=` in
+your own `@async.all` / `@async.any` calls. A program that links both packages
+has two separate event loops and can fail at run time. Regenerate shared async
+suites with `gen build --apply`.
 
 Separate packages keep the root dependency graph free of the async runtime.
 A virtual package cannot change a function's effect from sync to async, so
@@ -158,8 +167,10 @@ to `gen tests` or `gen build`.
 
 ```bash
 moon add moonrockz/moonspec
-moon add moonbitlang/async
 ```
+
+The async test driver uses `moonbitlang/core/async`, which ships with the
+toolchain, so it needs no `moon add`.
 
 In the `moon.pkg` of the package that holds your steps (here `src`):
 
@@ -170,7 +181,7 @@ import {
 
 import {
   "moonrockz/moonspec/format",
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "wbtest"
 ```
 

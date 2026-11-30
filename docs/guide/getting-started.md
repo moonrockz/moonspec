@@ -24,7 +24,9 @@ moon add moonrockz/moonspec
 ```
 
 Sync tests need no async test-driver import. For the optional async workflow,
-add `moonbitlang/async` and import `"moonrockz/moonspec/async" @moonspec` instead.
+import `"moonrockz/moonspec/async" @moonspec` instead and add
+`"moonbitlang/core/async"` to the test imports. `moonbitlang/core/async` ships
+with the toolchain, so it needs no `moon add`.
 The sync APIs need moonspec 0.12.0 or newer. The
 [sync-wasm example](../../examples/sync-wasm/) shows a complete consumer.
 
@@ -312,11 +314,11 @@ import {
 
 import {
   "moonrockz/moonspec/format",
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "wbtest"
 ```
 
-For generated sync tests, keep the root import, omit `moonbitlang/async` and
+For generated sync tests, keep the root import, omit `moonbitlang/core/async` and
 pass `--execution sync` to `gen tests` or `gen build`. They are ordinary tests
 with complete embedded source and `run_or_fail_sync`. See the
 [generated sync example](../../examples/sync-wasm/).

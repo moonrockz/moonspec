@@ -30,15 +30,14 @@ checks do not establish support.
 | `native` | Supported | Supported | Native process |
 
 `wasm-gc` uses WebAssembly GC. `wasm` is the separate linear-memory backend.
-Wasm-GC remains sync-only until upstream async integration is verified.
+Wasm-GC is sync-only: `moonbitlang/core/async` does not support it.
 LLVM is experimental and is not part of this support matrix.
 
 Verification uses moon and moonrun 0.1.20261126, moonc and its core distribution
-1.0.0-rc1+3c0520448, and `moonbitlang/async` 0.22.4. The JavaScript examples also
-test the async facade with `moonbitlang/async` 0.22.7. Modules that build for
-`wasm-gc` stay on async 0.22.5 or earlier: async 0.22.7 casts the core scheduler
-with `%identity`, and a Wasm-GC module that reaches the scheduler fails
-validation. Use that tested toolchain for
+1.0.0-rc1+3c0520448. The async facade uses that core distribution's
+`moonbitlang/core/async`, which supports `wasm` and `native` fully, `js` in
+part and `wasm-gc` not at all. moonspec no longer depends on the standalone
+`moonbitlang/async` package. Use that tested toolchain for
 reproduction; a newer compiler and a mismatched core distribution are not the
 same environment.
 
@@ -113,7 +112,19 @@ pub async fn[W : World] run_or_fail(
 ) -> Unit
 ```
 
-Retain `moonbitlang/async` in the test imports for `async test` blocks.
+Import `moonbitlang/core/async` in the test imports for `async test` blocks.
+
+From 0.13.0 the facade uses `moonbitlang/core/async` instead of the standalone
+`moonbitlang/async` package. Remove `moonbitlang/async` from `moon.mod`,
+change test imports of `"moonbitlang/async"` to `"moonbitlang/core/async"`
+and rename `max_concurrent=` to `max_concurrency=` in your own `@async.all`
+calls. A program that links both packages runs two separate event loops.
+The test driver refers to `moonbitlang/core/async` by its full name. In a
+blackbox test package whose own name is `async`, the default alias clashes with
+the package, so import it as `"moonbitlang/core/async" @async_runtime` and set
+`warnings = "-unused_package"`. Generated shared async suites
+(`moonspec_gen/async`) do this.
+
 The optional facade re-exports the root types and sync APIs, so World and
 Setup definitions need no renaming. Root and runner no longer export async
 `run` or `run_or_fail` aliases on any backend. On Wasm-GC, importing `/async`
@@ -126,10 +137,11 @@ async execution adds scheduling, not a new async step or hook API.
 
 ### Why separate packages
 
-The root and shared runner dependency graph excludes `moonbitlang/async`.
+The root and shared runner dependency graph excludes `moonbitlang/core/async`.
 Only the optional `/async` package imports the async runtime. A module-level
-async dependency may still be resolved for the module's other packages;
-resolution does not mean it is reachable from a root consumer.
+dependency on the standalone `moonbitlang/async` may still be resolved: the
+CLI's `moonbitlang/parser` dependency declares it, although no package that
+moonspec uses imports it. Resolution does not make it reachable from a consumer.
 
 Separate packages make the effect and target boundary explicit. Conditional
 imports are not supported by the tested build system. Virtual packages require
@@ -621,7 +633,7 @@ Each scenario receives a fresh World instance created by the factory function. B
 ### Requirements
 
 Parallel execution uses MoonBit's async runtime on `wasm`, `js` or `native`.
-Import `"moonrockz/moonspec/async" @moonspec`, retain the `moonbitlang/async`
+Import `"moonrockz/moonspec/async" @moonspec`, retain the `moonbitlang/core/async`
 test-driver import and use an `async test`:
 
 ```moonbit
