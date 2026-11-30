@@ -479,6 +479,8 @@ fn imports_async_runtime(ast : @moon_config.Ast) -> Bool {
   match ast {
     @moon_config.Str(path, ..) =>
       path == "moonrockz/moonspec/async" ||
+      path == "moonbitlang/core/async" ||
+      path.has_prefix("moonbitlang/core/async/") ||
       path == "moonbitlang/async" ||
       path.has_prefix("moonbitlang/async/")
     @moon_config.Arr(items, ..) => items.to_array().any(imports_async_runtime)

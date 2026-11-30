@@ -172,3 +172,35 @@ test "CLI scalar selection replaces targeted policy while preserving shared fact
   assert_eq(resolve_execution(Some("sync"), config), Ok(Scalar(Sync)))
   assert_eq(config.shared.unwrap().world_factory, "world")
 }
+
+///|
+test "shared package async runtime detection covers core and standalone async" {
+  for
+    path in [
+      "moonrockz/moonspec/async", "moonbitlang/core/async", "moonbitlang/core/async/fs",
+      "moonbitlang/async", "moonbitlang/async/fs",
+    ] {
+    let (ast, _) = @moon_config.parse_moon_pkg(
+      "import {\n  \"" + path + "\",\n}\n",
+    )
+    assert_true(
+      ast is @moon_config.Obj(fields, ..) &&
+      fields
+      .to_array()
+      .any(fn(field) {
+        field is ("import", imports) && imports_async_runtime(imports)
+      }),
+    )
+  }
+  let (ast, _) = @moon_config.parse_moon_pkg(
+    "import {\n  \"moonrockz/moonspec\",\n  \"moonbitlang/core/asyncx\",\n}\n",
+  )
+  assert_false(
+    ast is @moon_config.Obj(fields, ..) &&
+    fields
+    .to_array()
+    .any(fn(field) {
+      field is ("import", imports) && imports_async_runtime(imports)
+    }),
+  )
+}
