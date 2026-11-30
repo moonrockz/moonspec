@@ -8,7 +8,6 @@ import {
   "moonrockz/gherkin",
   "moonbitlang/core/argparse",
   "moonbitlang/x/fs",
-  "moonbitlang/x/sys",
 }
 
 options(

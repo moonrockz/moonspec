@@ -29,6 +29,6 @@ async fn main {
   let result = @moonspec.run(EcomWorld::default, options)
   // Exit with non-zero code on failures or undefined steps
   if result.summary.failed > 0 || result.summary.undefined > 0 {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
