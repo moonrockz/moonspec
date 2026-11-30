@@ -1,6 +1,6 @@
 name = "moonrockz/moonspec"
 
-version = "0.12.1"
+version = "0.12.2"
 
 import {
   "moonbitlang/x@0.5.5",
@@ -13,7 +13,7 @@ import {
   "moonbitlang/parser@0.4.7",
   "moonbitlang/lexer@0.4.4",
   "Milky2018/xml@0.5.0",
-  "moonrockz/expect@0.2.0",
+  "moonrockz/expect@0.8.0",
 }
 
 readme = "README.mbt.md"

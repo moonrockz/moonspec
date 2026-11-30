@@ -54,7 +54,7 @@ async fn main {
   let result = @moonspec.run(EcomWorld::default, features)
   println(format_result(result))
   if result.summary.failed > 0 || result.summary.undefined > 0 {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 ```

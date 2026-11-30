@@ -444,7 +444,7 @@ fn cmd_check(value : @argparse.Matches) -> Unit {
     }
   }
   if has_errors {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 

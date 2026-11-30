@@ -8,7 +8,7 @@ fn eprintln(msg : String) -> Unit {
 ///|
 fn die(msg : String) -> Unit {
   eprintln(msg)
-  @sys.exit(1)
+  @env.exit(1)
 }
 
 ///|
