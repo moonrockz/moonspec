@@ -769,7 +769,7 @@ The examples below use `moonspec`. With moonx, replace `moonspec` with
 `moonx moonrockz/moonspec/cmd/moonspec@latest`. In this repository,
 `mise run build:cli` builds the CLI from source as `_build/bin/moonspec`.
 
-`--moonx` pins the version of the CLI that runs it (`0.12.1` for this
+`--moonx` pins the version of the CLI that runs it (`0.12.2` for this
 release), and the rule includes `--execution async` or `--execution sync`.
 The build-rule API accepts stable numeric pins only. Explicit execution
 selection starts at `0.12.0`. Pins below `0.12.0` support async generation
