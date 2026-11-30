@@ -9,7 +9,10 @@ ROOT = HERE.parents[2]
 
 
 def reject_async_runtime(text):
-    assert not re.search(r"moonbitlang[/._]async", text), "async runtime reached sync consumer"
+    # Moon passes `--async-runtime-package moonbitlang/core/async` to every
+    # test-driver generator, sync or not; only real dependencies count.
+    text = re.sub(r"--async-runtime-package \S+", "", text)
+    assert not re.search(r"moonbitlang[/._](?:core[/._])?async", text), "async runtime reached sync consumer"
 
 
 def reachable_sync(graph):

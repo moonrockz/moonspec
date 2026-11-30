@@ -1,7 +1,7 @@
 import {
   "moonrockz/moonspec/async" @moonspec,
   "moonspec-compat/runtime/shared",
-  "moonbitlang/async" @async_runtime,
+  "moonbitlang/core/async",
   "moonrockz/moonspec/core",
 } for "test"
 
