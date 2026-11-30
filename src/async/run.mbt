@@ -42,7 +42,7 @@ async fn[X] schedule_tasks(
   options : RunOptions,
 ) -> Array[X] {
   if options.is_parallel() {
-    @runtime.all(tasks[:], max_concurrent=options.get_max_concurrent())
+    @runtime.all(tasks[:], max_concurrency=options.get_max_concurrent())
   } else {
     let results : Array[X] = []
     for task in tasks {
